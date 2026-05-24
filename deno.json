@@ -1,0 +1,87 @@
+{
+  "name": "@nick/webidl2",
+  "version": "24.5.0",
+  "license": "MIT",
+  "description": "WebIDL parser, validator, and serializer written in TypeScript. Ported from the original webidl2 package by Robin Berjon and Marcos Caceres (W3C).",
+  "exports": {
+    ".": "./index.ts",
+    "./error": "./lib/error.ts",
+    "./parser": "./lib/webidl2.ts",
+    "./productions": "./lib/productions/index.ts",
+    "./productions/argument": "./lib/productions/argument.ts",
+    "./productions/attribute": "./lib/productions/attribute.ts",
+    "./productions/base": "./lib/productions/base.ts",
+    "./productions/callback": "./lib/productions/callback.ts",
+    "./productions/callback-interface": "./lib/productions/callback-interface.ts",
+    "./productions/constructor": "./lib/productions/constructor.ts",
+    "./productions/constant": "./lib/productions/constant.ts",
+    "./productions/container": "./lib/productions/container.ts",
+    "./productions/default": "./lib/productions/default.ts",
+    "./productions/dictionary": "./lib/productions/dictionary.ts",
+    "./productions/enum": "./lib/productions/enum.ts",
+    "./productions/extended-attributes": "./lib/productions/extended-attributes.ts",
+    "./productions/field": "./lib/productions/field.ts",
+    "./productions/helpers": "./lib/productions/helpers.ts",
+    "./productions/includes": "./lib/productions/includes.ts",
+    "./productions/interface": "./lib/productions/interface.ts",
+    "./productions/iterable": "./lib/productions/iterable.ts",
+    "./productions/maplike": "./lib/productions/maplike.ts",
+    "./productions/mixin": "./lib/productions/mixin.ts",
+    "./productions/namespace": "./lib/productions/namespace.ts",
+    "./productions/operation": "./lib/productions/operation.ts",
+    "./productions/partial": "./lib/productions/partial.ts",
+    "./productions/setlike": "./lib/productions/setlike.ts",
+    "./productions/token": "./lib/productions/token.ts",
+    "./productions/typedef": "./lib/productions/typedef.ts",
+    "./productions/type": "./lib/productions/type.ts",
+    "./tokeniser": "./lib/tokeniser.ts",
+    "./types": "./lib/types.ts",
+    "./validator": "./lib/validator.ts",
+    "./validators": "./lib/validators/index.ts",
+    "./validators/helpers": "./lib/validators/helpers.ts",
+    "./validators/interface": "./lib/validators/interface.ts",
+    "./webidl2": "./lib/webidl2.ts",
+    "./writer": "./lib/writer.ts"
+  },
+  "tasks": {
+    "check": "deno check index.ts lib/**/*.ts",
+    "fmt": "deno fmt",
+    "fmt:check": "deno fmt --check",
+    "lint": "deno lint index.ts lib/**/*.ts test/**/*.js",
+    "test": "deno task check && deno task fmt:check && deno task lint"
+  },
+  "fmt": {
+    "lineWidth": 80,
+    "semiColons": true,
+    "proseWrap": "preserve",
+    "trailingCommas": "onlyMultiLine",
+    "singleQuote": false,
+    "indentWidth": 2,
+    "useTabs": false,
+    "useBraces": "whenNotSingleLine",
+    "quoteProps": "consistent",
+    "spaceSurroundingProperties": true
+  },
+  "lint": {
+    "rules": {
+      "tags": ["recommended"],
+      "include": [
+        "no-console",
+        "no-constant-condition",
+        "no-eval",
+        "no-global-assign",
+        "no-import-prefix",
+        "no-sloppy-imports",
+        "no-throw-literal",
+        "no-top-level-await",
+        "prefer-const"
+      ],
+      "exclude": [
+        "no-cond-assign",
+        "no-explicit-any"
+      ]
+    },
+    "plugins": []
+  },
+  "exclude": ["dist", "node_modules"]
+}
