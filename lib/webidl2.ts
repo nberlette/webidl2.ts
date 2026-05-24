@@ -1,46 +1,33 @@
-import { Tokeniser } from "./tokeniser.js";
-import { Enum } from "./productions/enum.js";
-import { Includes } from "./productions/includes.js";
-import { ExtendedAttributes } from "./productions/extended-attributes.js";
-import { Typedef } from "./productions/typedef.js";
-import { CallbackFunction } from "./productions/callback.js";
-import { Interface } from "./productions/interface.js";
-import { Mixin } from "./productions/mixin.js";
-import { Dictionary } from "./productions/dictionary.js";
-import { Namespace } from "./productions/namespace.js";
-import { CallbackInterface } from "./productions/callback-interface.js";
-import { autoParenter } from "./productions/helpers.js";
-import { Eof } from "./productions/token.js";
+import { Tokeniser } from "./tokeniser.ts";
+import { Enum } from "./productions/enum.ts";
+import { Includes } from "./productions/includes.ts";
+import { ExtendedAttributes } from "./productions/extended-attributes.ts";
+import { Typedef } from "./productions/typedef.ts";
+import { CallbackFunction } from "./productions/callback.ts";
+import { Interface } from "./productions/interface.ts";
+import { Mixin } from "./productions/mixin.ts";
+import { Dictionary } from "./productions/dictionary.ts";
+import { Namespace } from "./productions/namespace.ts";
+import { CallbackInterface } from "./productions/callback-interface.ts";
+import { autoParenter } from "./productions/helpers.ts";
+import { Eof } from "./productions/token.ts";
+import type { BaseNode, IDLRootType, ParseOptions, Token } from "./types.ts";
 
-/** @typedef {'callbackInterface'|'dictionary'|'interface'|'mixin'|'namespace'} ExtendableInterfaces */
-/** @typedef {{ extMembers?: import("./productions/container.js").AllowedMember[]}} Extension */
-/** @typedef {Partial<Record<ExtendableInterfaces, Extension>>} Extensions */
-
-/**
- * Parser options.
- * @typedef {Object} ParserOptions
- * @property {string} [sourceName]
- * @property {boolean} [concrete]
- * @property {Function[]} [productions]
- * @property {Extensions} [extensions]
- */
-
-/**
- * @param {Tokeniser} tokeniser
- * @param {ParserOptions} options
- */
-function parseByTokens(tokeniser, options) {
+function parseByTokens(
+  tokeniser: Tokeniser,
+  options: ParseOptions,
+): IDLRootType[] {
   const source = tokeniser.source;
 
-  function error(str) {
+  function error(str: string): never {
     tokeniser.error(str);
   }
 
-  function consume(...candidates) {
+  function consume(...candidates: string[]): Token | undefined {
     return tokeniser.consume(...candidates);
   }
 
-  function callback() {
+  function callback(): BaseNode | undefined {
     const callback = consume("callback");
     if (!callback) return;
     if (tokeniser.probe("interface")) {
@@ -51,7 +38,9 @@ function parseByTokens(tokeniser, options) {
     return CallbackFunction.parse(tokeniser, callback);
   }
 
-  function interface_(opts) {
+  function interface_(
+    opts: Record<string, unknown> = {},
+  ): BaseNode | undefined {
     const base = consume("interface");
     if (!base) return;
     return (
@@ -67,7 +56,7 @@ function parseByTokens(tokeniser, options) {
     );
   }
 
-  function partial() {
+  function partial(): BaseNode | undefined {
     const partial = consume("partial");
     if (!partial) return;
     return (
@@ -84,7 +73,7 @@ function parseByTokens(tokeniser, options) {
     );
   }
 
-  function definition() {
+  function definition(): BaseNode | undefined {
     if (options.productions) {
       for (const production of options.productions) {
         const result = production(tokeniser);
@@ -106,9 +95,9 @@ function parseByTokens(tokeniser, options) {
     );
   }
 
-  function definitions() {
+  function definitions(): IDLRootType[] {
     if (!source.length) return [];
-    const defs = [];
+    const defs: IDLRootType[] = [];
     while (true) {
       const ea = ExtendedAttributes.parse(tokeniser);
       const def = definition();
@@ -117,11 +106,11 @@ function parseByTokens(tokeniser, options) {
         break;
       }
       autoParenter(def).extAttrs = ea;
-      defs.push(def);
+      defs.push(def as IDLRootType);
     }
     const eof = Eof.parse(tokeniser);
     if (options.concrete) {
-      defs.push(eof);
+      defs.push(eof as IDLRootType);
     }
     return defs;
   }
@@ -132,13 +121,21 @@ function parseByTokens(tokeniser, options) {
 }
 
 /**
- * @param {string} str
- * @param {ParserOptions} [options]
+ * Parse Web IDL text into an abstract syntax tree.
+ *
+ * @example
+ * ```ts
+ * import assert from "node:assert/strict";
+ * import { parse } from "./index.ts";
+ *
+ * const [iface] = parse("interface Example { attribute DOMString value; };");
+ * assert.equal(iface.type, "interface");
+ * assert.equal(iface.name, "Example");
+ * ```
  */
-export function parse(str, options = {}) {
+export function parse(str: string, options: ParseOptions = {}): IDLRootType[] {
   const tokeniser = new Tokeniser(str);
   if (typeof options.sourceName !== "undefined") {
-    // @ts-ignore (See Tokeniser.source in supplement.d.ts)
     tokeniser.source.name = options.sourceName;
   }
   return parseByTokens(tokeniser, options);
