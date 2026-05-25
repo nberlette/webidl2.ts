@@ -6,7 +6,6 @@ import type {
   WebIDLErrorData,
   WriterLike,
 } from "../types.ts";
-import { ExtendedAttributes } from "./extended-attributes.ts";
 
 export interface BaseInitializer<
   Tokens extends Record<string, Token | null | undefined> = Record<
@@ -25,7 +24,7 @@ export abstract class Base implements BaseNode {
   readonly source: TokenSource;
   tokens: Record<string, Token | null | undefined>;
   parent: BaseNode | null;
-  extAttrs: ExtendedAttributes;
+  declare extAttrs: ExtendedAttributes;
 
   constructor({ source, tokens }: BaseInitializer) {
     if (new.target === Base) {
@@ -41,7 +40,7 @@ export abstract class Base implements BaseNode {
         xtokens[key] = value;
       }
     }
-    this.extAttrs = new ExtendedAttributes({ source, tokens: xtokens });
+    // this.extAttrs = new ExtendedAttributes({ source, tokens: xtokens });
     this.this = this;
 
     Object.defineProperties(this, {
